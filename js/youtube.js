@@ -1,8 +1,9 @@
 // おすすめ動画一覧
 const videoIds = [
-  "GRDoSVlQ9C0",
-  "NLEaIeOoKzk",
-  "GTUafer3moo"
+  "GRDoSVlQ9C0",//黒歴史
+  "dQ-CHzGpGj0",//デイトナ
+  "ieL2utLdVZ8",//鈴鹿
+  "eg76IPh7VUk"//SUGO
 ];
 
 // ランダムに選択
