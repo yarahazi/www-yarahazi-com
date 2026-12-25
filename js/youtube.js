@@ -3,7 +3,8 @@ const videoIds = [
   "GRDoSVlQ9C0",//黒歴史
   "dQ-CHzGpGj0",//デイトナ
   "ieL2utLdVZ8",//鈴鹿
-  "eg76IPh7VUk"//SUGO
+  "eo1fWn6FY00",//グランバレー
+  "payaSNRpDKg",//ブランズハッチ（優勝）
 ];
 
 // ランダムに選択
