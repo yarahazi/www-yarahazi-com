@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja" data-theme="light">
 <head>
@@ -9,6 +10,10 @@
   <link rel="stylesheet" href="css/header.css">
 
   <style>
+    /* ==========================
+       ページ全体
+    ========================== */
+
     html, body {
       height: 100%;
       margin: 0;
@@ -21,13 +26,13 @@
       min-height: 100vh;
     }
 
-    main {
+    .news-page {
       flex: 1;
       max-width: 900px;
+      width: 100%;
       margin: 120px auto 80px;
       padding: 0 20px;
       box-sizing: border-box;
-      width: 100%;
     }
 
     .news-page h1 {
@@ -35,51 +40,117 @@
       margin-bottom: 32px;
     }
 
-    .news-list {
+    /* ==========================
+       ニュース一覧
+    ========================== */
+
+    .news-page .news-list {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 14px;
       width: 100%;
     }
 
-    .news-item {
+    .news-page .news-item {
+      display: block;
       width: 100%;
       padding: 20px;
-      border: 1px solid var(--line, rgba(0,0,0,0.1));
-      border-radius: 16px;
-      cursor: pointer;
-      transition: 0.2s;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
       box-sizing: border-box;
+
+      color: var(--text-main);
+      text-decoration: none;
+
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
     }
 
-    .news-item:hover {
-      background: color-mix(in srgb, var(--bg) 92%, transparent);
+    .news-page .news-item:hover {
+      background: rgba(67, 106, 168, 0.05);
+      border-color: var(--accent);
     }
 
-    .news-meta {
+    /* 日付・カテゴリー */
+
+    .news-page .news-meta {
       display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      font-size: 0.8rem;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+
+      font-size: 0.85rem;
       color: var(--text-sub);
     }
 
-    .news-title {
-      font-size: 1.1rem;
+    .news-page .news-date {
+      color: var(--text-sub);
+    }
+
+    .news-page .news-category {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+
+      background: rgba(67, 106, 168, 0.12);
+      color: var(--accent);
+
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* タイトル */
+
+    .news-page .news-title {
+      margin: 0;
+      font-size: 1.05rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      line-height: 1.6;
     }
 
-    .news-excerpt {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      line-height: 1.6;
+    /* ==========================
+       ダークモード
+    ========================== */
+
+    html[data-theme="dark"] .news-page .news-item {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    html[data-theme="dark"] .news-page .news-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent);
+    }
+
+    /* ==========================
+       スマートフォン
+    ========================== */
+
+    @media (max-width: 768px) {
+      .news-page {
+        margin-top: 90px;
+        padding: 0 18px;
+      }
+
+      .news-page h1 {
+        font-size: 1.8rem;
+        margin-bottom: 24px;
+      }
+
+      .news-page .news-item {
+        padding: 16px;
+      }
+
+      .news-page .news-title {
+        font-size: 1rem;
+      }
     }
   </style>
 </head>
 
 <body>
 
+<!-- 共通ヘッダー -->
 <div id="header"></div>
 
 <main class="news-page">
@@ -87,68 +158,102 @@
   <div class="news-list" id="news-list">読み込み中…</div>
 </main>
 
+<!-- テーマ切り替え -->
 <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
   <span class="theme-icon" id="theme-icon">◐</span>
 </button>
 
+<!-- 共通フッター -->
 <div id="footer"></div>
 
-<!-- 🔥 ここが超重要（順番も） -->
 <script src="js/header.js"></script>
 <script src="js/theme.js"></script>
 <script src="/common.js"></script>
 
 <script>
 const API_KEY = "AdcI8a9AAzyT78lwCGW1IusX5cEt23fy53m9";
-const ENDPOINT = "https://yarahazi.microcms.io/api/v1/news?filters=publishedAt[exists]&orders=-date";
+
+const ENDPOINT =
+  "https://yarahazi.microcms.io/api/v1/news?filters=publishedAt[exists]&orders=-date";
+
+/* ==========================
+   日付フォーマット
+========================== */
 
 function formatDate(dateString) {
   if (!dateString) return "";
-  const date = new Date(dateString);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}.${month}.${day}`;
+
+  return String(dateString)
+    .substring(0, 10)
+    .replace(/-/g, ".");
 }
 
+/* ==========================
+   ニュース取得
+========================== */
+
 fetch(ENDPOINT, {
-  headers: { "X-MICROCMS-API-KEY": API_KEY }
+  headers: {
+    "X-MICROCMS-API-KEY": API_KEY
+  }
 })
-.then(res => res.json())
+.then(res => {
+  if (!res.ok) {
+    throw new Error("ニュースの取得に失敗しました");
+  }
+
+  return res.json();
+})
 .then(data => {
   const list = document.getElementById("news-list");
   list.innerHTML = "";
 
   if (!data.contents || data.contents.length === 0) {
-    list.innerHTML = "記事がありません";
+    list.textContent = "記事がありません";
     return;
   }
 
   data.contents.forEach(item => {
-    const div = document.createElement("div");
-    div.className = "news-item";
-    div.onclick = () => {
-      location.href = `news-detail.html?id=${item.id}`;
-    };
 
-    const formattedDate = formatDate(item.date || item.publishedAt);
+    /* 記事リンク */
+    const article = document.createElement("a");
+    article.className = "news-item";
+    article.href = `news-detail.html?id=${encodeURIComponent(item.id)}`;
 
-    div.innerHTML = `
-      <div class="news-meta">
-        <span>${formattedDate}</span>
-        <span>${item.category || ""}</span>
-      </div>
-      <div class="news-title">${item.title}</div>
-      <div class="news-excerpt">
-        ${item.body ? item.body.replace(/<[^>]*>?/gm, "").slice(0, 60) : ""}…
-      </div>
-    `;
+    /* 日付・カテゴリー */
+    const meta = document.createElement("div");
+    meta.className = "news-meta";
 
-    list.appendChild(div);
+    const date = document.createElement("span");
+    date.className = "news-date";
+    date.textContent = formatDate(item.date || item.publishedAt);
+
+    meta.appendChild(date);
+
+    if (item.category) {
+      const category = document.createElement("span");
+      category.className = "news-category";
+      category.textContent = item.category;
+
+      meta.appendChild(category);
+    }
+
+    /* タイトル */
+    const title = document.createElement("h2");
+    title.className = "news-title";
+    title.textContent = item.title || "無題";
+
+    article.appendChild(meta);
+    article.appendChild(title);
+
+    list.appendChild(article);
   });
 })
-.catch(() => {
-  document.getElementById("news-list").innerHTML = "記事の取得に失敗しました";
+.catch(error => {
+  console.error(error);
+
+  document.getElementById("news-list").textContent =
+    "記事の取得に失敗しました";
 });
 </script>
 
