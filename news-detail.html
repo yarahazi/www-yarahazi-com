@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja" data-theme="light">
 <head>
@@ -10,8 +11,9 @@
 
   <style>
     /* ==========================
-       ページ全体の縦並び
+       ページ全体
     ========================== */
+
     html, body {
       height: 100%;
       margin: 0;
@@ -21,51 +23,63 @@
     body {
       display: flex;
       flex-direction: column;
-      min-height: 100vh; /* 最低でも画面高さ分 */
+      min-height: 100vh;
     }
 
-    main {
-      flex: 1; /* mainが余白を埋める */
+    .news-detail-page {
+      flex: 1;
       max-width: 800px;
+      width: 100%;
       margin: 120px auto 80px;
       padding: 0 20px;
       box-sizing: border-box;
-      width: 100%;
     }
 
     /* ==========================
-       News詳細ページ用スタイル
+       ニュース詳細
     ========================== */
+
     .news-detail-title {
       font-size: 1.8rem;
       margin-bottom: 10px;
       line-height: 1.4;
     }
 
-    .news-meta {
+    .news-detail-page .news-meta {
       font-size: 0.85rem;
       margin-bottom: 30px;
-      color: var(--sub, #777);
+      color: var(--text-sub);
     }
 
     .news-body {
       line-height: 1.9;
       font-size: 1rem;
+      overflow-wrap: break-word;
     }
 
     .news-body img {
       max-width: 100%;
+      height: auto;
       border-radius: 12px;
     }
 
+    .news-body iframe {
+      max-width: 100%;
+    }
+
     /* ==========================
-       Footerスタイル（任意）
+       スマートフォン
     ========================== */
-    #footer {
-      background-color: var(--bg);
-      padding: 20px;
-      text-align: center;
-      border-top: 1px solid var(--line, rgba(0,0,0,0.1));
+
+    @media (max-width: 768px) {
+      .news-detail-page {
+        margin-top: 90px;
+        padding: 0 18px;
+      }
+
+      .news-detail-title {
+        font-size: 1.5rem;
+      }
     }
   </style>
 </head>
@@ -81,65 +95,86 @@
   <div class="news-body" id="body">読み込み中…</div>
 </main>
 
-<button class="theme-toggle" id="theme-toggle">
+<!-- テーマ切り替え -->
+<button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
   <span class="theme-icon" id="theme-icon">◐</span>
 </button>
 
 <!-- 共通フッター -->
 <div id="footer"></div>
 
-<script src="common.js"></script>
 <script src="js/header.js"></script>
 <script src="js/theme.js"></script>
+<script src="/common.js"></script>
 
 <script>
 const API_KEY = "AdcI8a9AAzyT78lwCGW1IusX5cEt23fy53m9";
+
 const SERVICE_URL = "https://yarahazi.microcms.io/api/v1/news/";
+
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
 
-/* 日付フォーマット関数 */
+/* ==========================
+   日付フォーマット
+========================== */
+
 function formatDate(dateStr) {
   if (!dateStr) return "";
 
-  // ISO形式対応
-  if (dateStr.includes("T")) {
-    return dateStr.split("T")[0].replace(/-/g, ".");
-  }
-
-  // YYYY-MM-DD形式
-  return dateStr.replace(/-/g, ".");
+  return String(dateStr)
+    .substring(0, 10)
+    .replace(/-/g, ".");
 }
 
+/* ==========================
+   記事取得
+========================== */
+
 if (!id) {
-  document.getElementById("body").innerHTML = "記事が見つかりません";
+
+  document.getElementById("body").textContent =
+    "記事が見つかりません";
+
 } else {
 
-  fetch(SERVICE_URL + id, {
-    headers: { "X-MICROCMS-API-KEY": API_KEY }
+  fetch(SERVICE_URL + encodeURIComponent(id), {
+    headers: {
+      "X-MICROCMS-API-KEY": API_KEY
+    }
   })
   .then(res => {
-    if (!res.ok) throw new Error("取得失敗");
+    if (!res.ok) {
+      throw new Error("記事の取得に失敗しました");
+    }
+
     return res.json();
   })
   .then(item => {
 
+    /* 日付 */
     const date = formatDate(item.date || item.publishedAt);
 
-    // タイトル反映
-    document.getElementById("title").textContent = item.title;
-    document.title = item.title + " | やらはじ公式サイト";
+    /* タイトル */
+    document.getElementById("title").textContent =
+      item.title || "無題";
 
-    // メタ情報
+    document.title =
+      (item.title || "News") + " | やらはじ公式サイト";
+
+    /* メタ情報 */
     document.getElementById("meta").textContent =
       `${date}${item.category ? " / " + item.category : ""}`;
 
-    // 本文
-    document.getElementById("body").innerHTML = item.body;
+    /* 本文 */
+    document.getElementById("body").innerHTML =
+      item.body || "本文がありません";
 
   })
-  .catch(() => {
-    document.getElementById("body").innerHTML =
+  .catch(error => {
+    console.error(error);
+
+    document.getElementById("body").textContent =
       "記事の取得に失敗しました";
   });
 }
