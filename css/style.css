@@ -641,7 +641,7 @@ html[data-theme="dark"] .timeline-content {
 
 .sns-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -691,6 +691,11 @@ html[data-theme="dark"] .timeline-content {
     #fd1d1d 65%,
     #fcb045 100%
   );
+}
+
+/* niconico */
+.sns-niconico {
+  background:#252525;
 }
 
 /* Smartphone */
